@@ -1,0 +1,38 @@
+[
+  {
+    "architecture": "divider_nonrestoring",
+    "logic_elements": 1394,
+    "registers": 781,
+    "embedded_multipliers": 0
+  },
+  {
+    "architecture": "divider_restoring",
+    "logic_elements": 1463,
+    "registers": 779,
+    "embedded_multipliers": 0
+  },
+  {
+    "architecture": "matrix_parallel",
+    "logic_elements": 14506,
+    "registers": 4165,
+    "embedded_multipliers": 0
+  },
+  {
+    "architecture": "matrix_serial",
+    "logic_elements": 6000,
+    "registers": 3485,
+    "embedded_multipliers": 0
+  },
+  {
+    "architecture": "multiplier_radix2",
+    "logic_elements": 1448,
+    "registers": 907,
+    "embedded_multipliers": 0
+  },
+  {
+    "architecture": "multiplier_radix4",
+    "logic_elements": 2350,
+    "registers": 1549,
+    "embedded_multipliers": 0
+  }
+]

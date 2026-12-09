@@ -1,0 +1,23 @@
+{
+  "device": "EP4CE115F29C7",
+  "clock_mhz": 50,
+  "simulation_suites_passed": 7,
+  "physical_board_tested": false,
+  "logic_elements": 18083,
+  "registers": 7165,
+  "embedded_multipliers": 0,
+  "setup_slack_ns": 5.206,
+  "hold_slack_ns": 0.18,
+  "slow_85c_fmax_mhz": 67.59,
+  "sof": "build/board/individual_project.sof",
+  "source_sha256": {
+    "rtl/button_press.v": "ced395286476718901fe7cc2f9441e52eea9c31f97843dc360444462b52360a0",
+    "rtl/de2_115_top.v": "ff2aff2eb73af2e063a30efba57864d4b34526f254d336d76924588994cd12eb",
+    "rtl/integer_divider.v": "d152251eac704c9af086c07cce464b8c77b1fcf0b4cd10e30fa22b76149501bb",
+    "rtl/integer_divider_nonrestoring.v": "2634fd450676b4ee31f89ac75d69b4876586ae3d789ffe83b43677c408986ae9",
+    "rtl/integer_multiplier.v": "f6c39d46644f837c29a5b14a9229c8ce3842a787e0a8272ee0b8313397b897ca",
+    "rtl/matrix_multiplier.v": "8efcaa21ea2aacfccd220e6a85a44a424bec2d632780618787e5b41a799b1ca6",
+    "rtl/matrix_multiplier_parallel.v": "10e0a4776b1583b2d0ad1132a7d785b81b1ff44739e8ebf867729bc57d5530f8"
+  },
+  "sof_sha256": "856d232e5baae60bb0dddb52d0b76c644c9570372e3dbaabf05addca1c89589b"
+}
