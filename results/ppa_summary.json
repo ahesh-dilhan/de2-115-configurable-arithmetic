@@ -1,0 +1,45 @@
+{
+  "power": {
+    "method": "Quartus vectorless estimation; no input activity file",
+    "physical_measurement": false,
+    "scope": "FPGA thermal dissipation, not total board input power",
+    "confidence": "Low: user provided insufficient toggle rate data",
+    "total_thermal_mw": 302.38,
+    "core_dynamic_mw": 134.81,
+    "core_static_mw": 100.61,
+    "io_thermal_mw": 66.97,
+    "clock_mhz": 50,
+    "default_input_io_toggle_percent": 12.5,
+    "device_power_characteristics": "Typical",
+    "ambient_temperature_c": 25,
+    "estimated_junction_temperature_c": 27,
+    "board_thermal_model": "None",
+    "warnings": [
+      "KEY[0]: no valid clock domain for relative toggle-rate calculation",
+      "No board thermal model selected"
+    ],
+    "valid_for_per_operation_energy_claims": false
+  },
+  "performance": {
+    "actual_clock_mhz": 50,
+    "slow_corner_estimated_fmax_mhz": 67.59,
+    "setup_slack_ns": 5.206,
+    "hold_slack_ns": 0.18,
+    "latencies_cycles": {
+      "multiply_128": 66,
+      "divide_128": 128,
+      "matrix_3": 162,
+      "matrix_5": 450,
+      "matrix_7": 882
+    }
+  },
+  "area": {
+    "logic_elements": 18083,
+    "device_logic_elements": 114480,
+    "fitter_percent": 16,
+    "registers": 7165,
+    "embedded_multipliers": 0,
+    "embedded_memory_bits": 0,
+    "plls": 0
+  }
+}

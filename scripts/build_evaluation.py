@@ -142,9 +142,10 @@ def report():
     doc.build(story,onFirstPage=footer,onLaterPages=footer)
 
 class SlideWriter:
-    def __init__(self):
+    def __init__(self,name='presentation'):
+        self.name=name
         self.prs=Presentation();self.prs.slide_width=Inches(13.333333);self.prs.slide_height=Inches(7.5)
-        self.pdf=canvas.Canvas(str(OUT/'presentation.pdf'),pagesize=(960,540))
+        self.pdf=canvas.Canvas(str(OUT/(name+'.pdf')),pagesize=(960,540))
         self.pdf.setTitle('Configurable Arithmetic on the DE2-115')
     def rect(self,x,y,w,h,fill,line=None):
         shape=self.slide.shapes.add_shape(MSO_SHAPE.RECTANGLE,Inches(x),Inches(y),Inches(w),Inches(h))
@@ -237,7 +238,7 @@ class SlideWriter:
             self.text(12,7.15,.6,.25,f'{index}/{total}',10,GREY)
         self.slide.notes_slide.notes_text_frame.text=s.get('notes','')
         self.pdf.showPage()
-    def save(self):self.prs.save(str(OUT/'presentation.pptx'));self.pdf.save()
+    def save(self):self.prs.save(str(OUT/(self.name+'.pptx')));self.pdf.save()
 
 def main():
     s=json.loads((ROOT/'results/verification_summary.json').read_text())
@@ -247,6 +248,9 @@ def main():
     slides=json.loads((ROOT/'docs/presentation.json').read_text())
     for i,s in enumerate(slides,1):writer.add(s,i,len(slides))
     writer.save()
+    ppa_slide=next((s for s in slides if s['title']=='PPA for the selected integrated design'),None)
+    if ppa_slide:
+        ppa=SlideWriter('ppa_summary');ppa.add(ppa_slide,1,1);ppa.save()
     (OUT/'README.txt').write_text('Evaluation package\n\nfinal_report.pdf: technical report\npresentation.pptx: editable slides with presenter notes\npresentation.pdf: portable slide copy\n\nSource: docs/ and scripts/build_evaluation.py\nViva preparation: docs/viva_notes.md\nRecording plan: docs/demo_and_recording.md\nHardware confirmations: results/board_functional_tests.json\n')
     print('Generated report PDF and',len(slides),'presentation slides in',OUT)
 

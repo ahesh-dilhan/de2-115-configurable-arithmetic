@@ -16,3 +16,5 @@ Full generated Quartus databases and .sof binaries are excluded from Git. Rebuil
 with `quartus_sh -t scripts/build_board.tcl`. The software recording is in
 `recordings/`; actual board photos/video still need to be captured separately.
 Document exports and the report explain the evidence categories and limitations.
+
+PPA evidence: `ppa_summary.json`, `power_estimate.summary` and `power_estimate.rpt`. Power is a Low-confidence vectorless FPGA thermal estimate, not a physical board measurement. The analysis has no VCD/SAF workload input and no board thermal model.

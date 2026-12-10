@@ -1,16 +1,315 @@
 [
-  {"kind":"cover","title":"Configurable arithmetic\non the DE2-115","subtitle":"Unsigned integer and matrix engines\nDesigned from scratch in Verilog","notes":"Introduce the three required functions and the cost/latency comparison. The board runs at 50 MHz. State unsigned scope early. This deck is supported by source, tool reports and user-confirmed hardware examples; it does not claim exhaustive physical verification."},
-  {"kind":"cards","title":"One FPGA, three configurable functions","cards":[["INTEGER MULTIPLIER","8 / 16 / 32 / 64 / 128 bits","Runtime selection; complete 2W-bit product"],["INTEGER DIVIDER","Quotient + remainder","Runtime width; explicit divide-by-zero flag"],["MATRIX MULTIPLIER","3x3 / 5x5 / 7x7","16-bit elements; 35-bit full-precision outputs"]],"note":"No vendor arithmetic IP. All reported designs use zero embedded multipliers.","notes":"Explain runtime versus compile-time configuration. Integer width and matrix dimension are captured at start. The matrix element width is a chosen compile-time parameter, verified at 16 bits. Smaller runtime modes reduce cycles, not fixed hardware area."},
-  {"kind":"figure","title":"From switches to a stable result","figure":"system_architecture.png","points":["Accepted start captures operands and mode; busy protects the active operation.","The wrapper latches completion and displays 32 result bits per page."],"notes":"Walk through the board wrapper and the active-high synchronous core resets. The external reset is released through synchronization. Buttons are synchronized/debounced, switches are synchronized and held stable before a button press. KEY1 loads, KEY2 starts, KEY3 changes pages and KEY0 resets. Identify de2_115_top.v."},
-  {"kind":"split","title":"Multiplier: exchange storage for fewer iterations","left_title":"RADIX-2 BASELINE","left":["Inspect one multiplier bit.","Conditionally add shifted A.","Shift A left and B right.","Latency: W cycles."],"right_title":"RADIX-4 CARRY-SAVE","right":["Two bits select 0A, A, 2A or 3A.","Store sum and carry separately.","Finish with two 128-bit additions.","Latency: W/2 + 2 cycles."],"note":"At W=128: 128 cycles versus 66 cycles. This is unsigned digit selection, not Booth recoding.","notes":"Use A=12 B=13: digits 01 and 11 produce 12+144=156. Precompute 3A once at acceptance. At width 8 the selected latency is 6 cycles, at 128 it is 66. The two final cycles reduce the ideal radix-4 gain, especially at narrow widths."},
-  {"kind":"equations","title":"Carry-save accumulation shortens the critical path","equations":["S_next = S XOR C XOR D","C_next = majority(S, C, D) << 1","S_next + C_next = S + C + D  (mod 2^256)"],"points":["D is the selected shifted partial product; carries are retained, not discarded.","Final cycle 1 adds low halves; final cycle 2 adds high halves with the carry."],"note":"Source: integer_multiplier.v — radix4, next_saved_carry, final_phase.","notes":"Explain one bit's full-adder relationship: XOR is the sum and the majority function is the carry into the next bit. Sum and carry vectors together represent the partial result. Only completion propagates carries through the word, split across two cycles. This is why the implementation meets timing even though it uses additional registers."},
-  {"kind":"split","title":"Two divider structures, the same W-cycle latency","left_title":"RESTORING — SELECTED","left":["Shift in the next dividend bit.","Compare trial remainder to divisor.","Subtract and emit 1, or retain and emit 0.","Invariant: A = BQ + R; 0 <= R < B."],"right_title":"NON-RESTORING","right":["Allow signed partial remainders.","Old sign chooses add or subtract.","New sign determines the quotient bit.","Correct a negative final remainder."],"note":"Zero divisor is rejected before iteration. Unsigned operands can still use signed internal state.","notes":"The restoring implementation compares before subtracting and has no extra restore clock. Non-restoring is available as a verified alternative. Its 69-LE synthesis saving and two additional registers do not establish a frequency advantage; standalone fitted divider Fmax was not measured. Use trial_remainder and can_subtract to locate the algorithm."},
-  {"kind":"split","title":"Matrix engine: seven columns work together","left_title":"SHARED BASELINE","left":["One multiplier and accumulator.","Compute one C[i,j] at a time.","N products per output; N^2 outputs.","Latency: 18N^3 cycles."],"right_title":"SEVEN COLUMN LANES","right":["Broadcast A[i,k] across the row.","Each lane receives its own B[k,j].", "Complete all active columns together.","Latency: 18N^2 cycles."],"note":"Each matrix lane uses a 16-cycle radix-2 multiplier + two control cycles. 7 x 65535^2 < 2^35.","notes":"Distinguish the matrix-lane multiplier from the standalone radix-4 core. There are always seven physical lanes; smaller dimensions use fewer result columns. The element width decision is 16 unsigned bits. A full element product is 32 bits and seven terms need three guard bits, giving 35-bit accumulation. Show column_lane, inner and row_base in the source."},
-  {"kind":"figure","title":"Standalone synthesis: the cost of each choice","figure":"resource_comparison.png","points":["Radix-4 carry-save: 62.3% more LE and 642 more registers than radix-2.","Parallel matrix: 2.42x the LE cost for N-fold fewer computation cycles."],"note":"Same target/settings; standalone synthesis estimates, not individual fitted measurements. Zero embedded multipliers.","notes":"The multiplier estimates are 1448/907 LE/registers versus 2350/1549. Dividers are 1463/779 restoring versus 1394/781 non-restoring. Matrix estimates are 6000/3485 versus 14506/4165. Logic elements can pack logic and registers, so LE and register counts should not be added as if they were independent resource capacities."},
-  {"kind":"figure","title":"Parallel matrix latency scales as N squared","figure":"matrix_cycles.png","points":["Selected cycle counts: 162 / 450 / 882 for 3x3 / 5x5 / 7x7.","At 50 MHz: 3.24 / 9.00 / 17.64 microseconds, excluding input/output handling."],"note":"Cycle counts were read on the board. Times are calculated from cycles and the 50 MHz clock.","notes":"The shared counts are 486,2250,6174. The reductions are 3x,5x,7x. Both engines use the same 18-cycle term schedule, making the column-parallel comparison meaningful. Loading and reading matrices are separate from computation, and independent matrices cannot overlap on one engine."},
-  {"kind":"fit","title":"The integrated design meets 50 MHz","cards":[["18,083","logic elements — 16%"],["7,165","registers"],["+5.206 ns","worst setup slack"],["+0.180 ns","worst hold slack"]],"points":["Actual clock: 50 MHz. Zero embedded multipliers; zero PLLs.","Slow-corner timing-model Fmax: 67.59 MHz — an estimate, not the running clock."],"notes":"Use the final fitted board reports, not the standalone synthesis totals. The board's oscillator remains 50 MHz. The build gate checks setup/hold margins and missing constraints. Initial long carry paths motivated the carry-save architecture; do not imply that simply halving iterations guarantees twice the maximum clock frequency."},
-  {"kind":"table","title":"Verification: simulation and physical observations","headers":["Layer","Evidence","Scope"],"rows":[["Simulation","7 suites passed","Both multipliers/dividers/matrix cores + board wrapper"],["Integer hardware","All 5 widths passed","Representative multiply and divide examples"],["Error/boundary hardware","Passed","Divide by zero; FFFF x FFFF; FFFF / FFFF"],["Matrix hardware","3x3 / 5x5 / 7x7","Sampled outputs + 162/450/882 cycle readout"],["Mixed 3x3 hardware","All 9 outputs matched","Nonuniform inputs and accumulated products"]],"note":"17 examples confirmed by the user. Representative checks, not exhaustive or instrument-captured verification.","notes":"Each multiplier has 229 simulation checks, each divider 844, and each matrix core 415 output checks over 15 cases, with additional protocol/reset checks. Hardware confirmations are documented per example in JSON. The video/photograph evidence still needs actual capture; simulation recording is labelled separately."},
-  {"kind":"matrix","title":"A complete mixed-value matrix check","a":[[1,2,3],[4,5,6],[7,8,9]],"b":[[9,8,7],[6,5,4],[3,2,1]],"c":[[30,24,18],[84,69,54],[138,114,90]],"points":["C[0,0] = 1x9 + 2x6 + 3x3 = 30.","All nine physical-board outputs matched the calculated matrix."],"note":"Packed row-major addresses 0..8; 16-bit inputs and 35-bit result storage.","notes":"Explain the difference between element-wise multiplication and matrix multiplication. For the second output use the first row of A and second column of B, giving 1x8+2x5+3x2=24. This test is stronger than only identity matrices because it exercises nonuniform values and accumulation. All nine outputs were confirmed by the user."},
-  {"kind":"commands","title":"Reproduce the result and locate each algorithm","commands":["bash scripts/run_tests.sh","quartus_sh -t scripts/compare_architectures.tcl","quartus_sh -t scripts/build_board.tcl"],"points":["Multiplier: integer_multiplier.v — radix4 / next_saved_carry / final_phase", "Divider: integer_divider.v — trial_remainder / can_subtract", "Matrix: matrix_multiplier_parallel.v — column_lane / inner / row_base"],"note":"github.com/ahesh-dilhan/de2-115-configurable-arithmetic","notes":"Open the repository and show the actual source identifiers. The build regenerates Quartus project files and the .sof. JTAG programming needs external power, SW19=RUN and matching pin-bank voltages JP6=3.3V/JP7=2.5V. Reprogramming clears operands. Source hashes and report snapshots preserve evidence provenance."},
-  {"kind":"closing","title":"A measured latency / resource trade-off","points":["Chosen: carry-save radix-4 multiplication, restoring division, seven-column matrix engine.","Unsigned arithmetic; runtime width/dimension, compile-time matrix element width.","Representative tests passed; standalone synthesis and fitted-board timing remain distinct evidence.","Next improvements: signed support, streamed I/O, broader automated hardware coverage."],"note":"Designed from scratch • 50 MHz timing passed • Reproducible source and evidence","notes":"Conclude with what was achieved and the limits. Smaller runtime widths do not reduce the fixed hardware. Matrix element widths beyond 16 bits need renewed verification. Standalone alternative Fmax was not measured. Physical photos/video must be captured separately. Be prepared to explain why final carry propagation, control overhead and data movement affect performance."}
+  {
+    "kind": "cover",
+    "title": "Configurable arithmetic\non the DE2-115",
+    "subtitle": "Unsigned integer and matrix engines\nDesigned from scratch in Verilog",
+    "notes": "Introduce the three required functions and the cost/latency comparison. The board runs at 50 MHz. State unsigned scope early. This deck is supported by source, tool reports and user-confirmed hardware examples; it does not claim exhaustive physical verification."
+  },
+  {
+    "kind": "cards",
+    "title": "One FPGA, three configurable functions",
+    "cards": [
+      [
+        "INTEGER MULTIPLIER",
+        "8 / 16 / 32 / 64 / 128 bits",
+        "Runtime selection; complete 2W-bit product"
+      ],
+      [
+        "INTEGER DIVIDER",
+        "Quotient + remainder",
+        "Runtime width; explicit divide-by-zero flag"
+      ],
+      [
+        "MATRIX MULTIPLIER",
+        "3x3 / 5x5 / 7x7",
+        "16-bit elements; 35-bit full-precision outputs"
+      ]
+    ],
+    "note": "No vendor arithmetic IP. All reported designs use zero embedded multipliers.",
+    "notes": "Explain runtime versus compile-time configuration. Integer width and matrix dimension are captured at start. The matrix element width is a chosen compile-time parameter, verified at 16 bits. Smaller runtime modes reduce cycles, not fixed hardware area."
+  },
+  {
+    "kind": "figure",
+    "title": "From switches to a stable result",
+    "figure": "system_architecture.png",
+    "points": [
+      "Accepted start captures operands and mode; busy protects the active operation.",
+      "The wrapper latches completion and displays 32 result bits per page."
+    ],
+    "notes": "Walk through the board wrapper and the active-high synchronous core resets. The external reset is released through synchronization. Buttons are synchronized/debounced, switches are synchronized and held stable before a button press. KEY1 loads, KEY2 starts, KEY3 changes pages and KEY0 resets. Identify de2_115_top.v."
+  },
+  {
+    "kind": "split",
+    "title": "Multiplier: exchange storage for fewer iterations",
+    "left_title": "RADIX-2 BASELINE",
+    "left": [
+      "Inspect one multiplier bit.",
+      "Conditionally add shifted A.",
+      "Shift A left and B right.",
+      "Latency: W cycles."
+    ],
+    "right_title": "RADIX-4 CARRY-SAVE",
+    "right": [
+      "Two bits select 0A, A, 2A or 3A.",
+      "Store sum and carry separately.",
+      "Finish with two 128-bit additions.",
+      "Latency: W/2 + 2 cycles."
+    ],
+    "note": "At W=128: 128 cycles versus 66 cycles. This is unsigned digit selection, not Booth recoding.",
+    "notes": "Use A=12 B=13: digits 01 and 11 produce 12+144=156. Precompute 3A once at acceptance. At width 8 the selected latency is 6 cycles, at 128 it is 66. The two final cycles reduce the ideal radix-4 gain, especially at narrow widths."
+  },
+  {
+    "kind": "equations",
+    "title": "Carry-save accumulation shortens the critical path",
+    "equations": [
+      "S_next = S XOR C XOR D",
+      "C_next = majority(S, C, D) << 1",
+      "S_next + C_next = S + C + D  (mod 2^256)"
+    ],
+    "points": [
+      "D is the selected shifted partial product; carries are retained, not discarded.",
+      "Final cycle 1 adds low halves; final cycle 2 adds high halves with the carry."
+    ],
+    "note": "Source: integer_multiplier.v — radix4, next_saved_carry, final_phase.",
+    "notes": "Explain one bit's full-adder relationship: XOR is the sum and the majority function is the carry into the next bit. Sum and carry vectors together represent the partial result. Only completion propagates carries through the word, split across two cycles. This is why the implementation meets timing even though it uses additional registers."
+  },
+  {
+    "kind": "split",
+    "title": "Two divider structures, the same W-cycle latency",
+    "left_title": "RESTORING — SELECTED",
+    "left": [
+      "Shift in the next dividend bit.",
+      "Compare trial remainder to divisor.",
+      "Subtract and emit 1, or retain and emit 0.",
+      "Invariant: A = BQ + R; 0 <= R < B."
+    ],
+    "right_title": "NON-RESTORING",
+    "right": [
+      "Allow signed partial remainders.",
+      "Old sign chooses add or subtract.",
+      "New sign determines the quotient bit.",
+      "Correct a negative final remainder."
+    ],
+    "note": "Zero divisor is rejected before iteration. Unsigned operands can still use signed internal state.",
+    "notes": "The restoring implementation compares before subtracting and has no extra restore clock. Non-restoring is available as a verified alternative. Its 69-LE synthesis saving and two additional registers do not establish a frequency advantage; standalone fitted divider Fmax was not measured. Use trial_remainder and can_subtract to locate the algorithm."
+  },
+  {
+    "kind": "split",
+    "title": "Matrix engine: seven columns work together",
+    "left_title": "SHARED BASELINE",
+    "left": [
+      "One multiplier and accumulator.",
+      "Compute one C[i,j] at a time.",
+      "N products per output; N^2 outputs.",
+      "Latency: 18N^3 cycles."
+    ],
+    "right_title": "SEVEN COLUMN LANES",
+    "right": [
+      "Broadcast A[i,k] across the row.",
+      "Each lane receives its own B[k,j].",
+      "Complete all active columns together.",
+      "Latency: 18N^2 cycles."
+    ],
+    "note": "Each matrix lane uses a 16-cycle radix-2 multiplier + two control cycles. 7 x 65535^2 < 2^35.",
+    "notes": "Distinguish the matrix-lane multiplier from the standalone radix-4 core. There are always seven physical lanes; smaller dimensions use fewer result columns. The element width decision is 16 unsigned bits. A full element product is 32 bits and seven terms need three guard bits, giving 35-bit accumulation. Show column_lane, inner and row_base in the source."
+  },
+  {
+    "kind": "figure",
+    "title": "Standalone synthesis: the cost of each choice",
+    "figure": "resource_comparison.png",
+    "points": [
+      "Radix-4 carry-save: 62.3% more LE and 642 more registers than radix-2.",
+      "Parallel matrix: 2.42x the LE cost for N-fold fewer computation cycles."
+    ],
+    "note": "Same target/settings; standalone synthesis estimates, not individual fitted measurements. Zero embedded multipliers.",
+    "notes": "The multiplier estimates are 1448/907 LE/registers versus 2350/1549. Dividers are 1463/779 restoring versus 1394/781 non-restoring. Matrix estimates are 6000/3485 versus 14506/4165. Logic elements can pack logic and registers, so LE and register counts should not be added as if they were independent resource capacities."
+  },
+  {
+    "kind": "figure",
+    "title": "Parallel matrix latency scales as N squared",
+    "figure": "matrix_cycles.png",
+    "points": [
+      "Selected cycle counts: 162 / 450 / 882 for 3x3 / 5x5 / 7x7.",
+      "At 50 MHz: 3.24 / 9.00 / 17.64 microseconds, excluding input/output handling."
+    ],
+    "note": "Cycle counts were read on the board. Times are calculated from cycles and the 50 MHz clock.",
+    "notes": "The shared counts are 486,2250,6174. The reductions are 3x,5x,7x. Both engines use the same 18-cycle term schedule, making the column-parallel comparison meaningful. Loading and reading matrices are separate from computation, and independent matrices cannot overlap on one engine."
+  },
+  {
+    "kind": "fit",
+    "title": "The integrated design meets 50 MHz",
+    "cards": [
+      [
+        "18,083",
+        "logic elements — 16%"
+      ],
+      [
+        "7,165",
+        "registers"
+      ],
+      [
+        "+5.206 ns",
+        "worst setup slack"
+      ],
+      [
+        "+0.180 ns",
+        "worst hold slack"
+      ]
+    ],
+    "points": [
+      "Actual clock: 50 MHz. Zero embedded multipliers; zero PLLs.",
+      "Slow-corner timing-model Fmax: 67.59 MHz — an estimate, not the running clock."
+    ],
+    "notes": "Use the final fitted board reports, not the standalone synthesis totals. The board's oscillator remains 50 MHz. The build gate checks setup/hold margins and missing constraints. Initial long carry paths motivated the carry-save architecture; do not imply that simply halving iterations guarantees twice the maximum clock frequency."
+  },
+  {
+    "kind": "table",
+    "title": "Verification: simulation and physical observations",
+    "headers": [
+      "Layer",
+      "Evidence",
+      "Scope"
+    ],
+    "rows": [
+      [
+        "Simulation",
+        "7 suites passed",
+        "Both multipliers/dividers/matrix cores + board wrapper"
+      ],
+      [
+        "Integer hardware",
+        "All 5 widths passed",
+        "Representative multiply and divide examples"
+      ],
+      [
+        "Error/boundary hardware",
+        "Passed",
+        "Divide by zero; FFFF x FFFF; FFFF / FFFF"
+      ],
+      [
+        "Matrix hardware",
+        "3x3 / 5x5 / 7x7",
+        "Sampled outputs + 162/450/882 cycle readout"
+      ],
+      [
+        "Mixed 3x3 hardware",
+        "All 9 outputs matched",
+        "Nonuniform inputs and accumulated products"
+      ]
+    ],
+    "note": "17 examples confirmed by the user. Representative checks, not exhaustive or instrument-captured verification.",
+    "notes": "Each multiplier has 229 simulation checks, each divider 844, and each matrix core 415 output checks over 15 cases, with additional protocol/reset checks. Hardware confirmations are documented per example in JSON. The video/photograph evidence still needs actual capture; simulation recording is labelled separately."
+  },
+  {
+    "kind": "matrix",
+    "title": "A complete mixed-value matrix check",
+    "a": [
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        4,
+        5,
+        6
+      ],
+      [
+        7,
+        8,
+        9
+      ]
+    ],
+    "b": [
+      [
+        9,
+        8,
+        7
+      ],
+      [
+        6,
+        5,
+        4
+      ],
+      [
+        3,
+        2,
+        1
+      ]
+    ],
+    "c": [
+      [
+        30,
+        24,
+        18
+      ],
+      [
+        84,
+        69,
+        54
+      ],
+      [
+        138,
+        114,
+        90
+      ]
+    ],
+    "points": [
+      "C[0,0] = 1x9 + 2x6 + 3x3 = 30.",
+      "All nine physical-board outputs matched the calculated matrix."
+    ],
+    "note": "Packed row-major addresses 0..8; 16-bit inputs and 35-bit result storage.",
+    "notes": "Explain the difference between element-wise multiplication and matrix multiplication. For the second output use the first row of A and second column of B, giving 1x8+2x5+3x2=24. This test is stronger than only identity matrices because it exercises nonuniform values and accumulation. All nine outputs were confirmed by the user."
+  },
+  {
+    "kind": "commands",
+    "title": "Reproduce the result and locate each algorithm",
+    "commands": [
+      "bash scripts/run_tests.sh",
+      "quartus_sh -t scripts/compare_architectures.tcl",
+      "quartus_sh -t scripts/build_board.tcl"
+    ],
+    "points": [
+      "Multiplier: integer_multiplier.v — radix4 / next_saved_carry / final_phase",
+      "Divider: integer_divider.v — trial_remainder / can_subtract",
+      "Matrix: matrix_multiplier_parallel.v — column_lane / inner / row_base"
+    ],
+    "note": "github.com/ahesh-dilhan/de2-115-configurable-arithmetic",
+    "notes": "Open the repository and show the actual source identifiers. The build regenerates Quartus project files and the .sof. JTAG programming needs external power, SW19=RUN and matching pin-bank voltages JP6=3.3V/JP7=2.5V. Reprogramming clears operands. Source hashes and report snapshots preserve evidence provenance."
+  },
+  {
+    "kind": "cards",
+    "title": "PPA for the selected integrated design",
+    "cards": [
+      [
+        "POWER — LOW-CONFIDENCE ESTIMATE",
+        "302.38 mW",
+        "FPGA thermal estimate.\nVectorless; no activity file."
+      ],
+      [
+        "PERFORMANCE",
+        "50 MHz",
+        "128-bit multiply: 1.32 us\n7x7 matrix: 17.64 us"
+      ],
+      [
+        "AREA",
+        "18,083 LE (16%)",
+        "7,165 registers.\nZero embedded multipliers."
+      ]
+    ],
+    "note": "Power is an estimate, not a physical measurement or total board input power. See Power Analyzer assumptions.",
+    "notes": "PPA means power, performance and area. Power Analyzer reported 302.38 mW total FPGA thermal dissipation: 134.81 core dynamic, 100.61 core static and 66.97 I/O mW (rounding explains a 0.01 mW sum difference). This used vectorless internal activity, 12.5% default input toggles, typical device characteristics and 25 C ambient, with no VCD/SAF. Confidence is Low. KEY0 has no clock domain for relative activity, and no board thermal model was supplied. Do not present it as measured board power or use it for energy-per-operation claims. Performance and area refer to the actual 50 MHz fitted design. Area is a resource proxy, not physical chip dimensions. Show the source reports and observed matrix cycle counter."
+  },
+  {
+    "kind": "closing",
+    "title": "A measured latency / resource trade-off",
+    "points": [
+      "Chosen: carry-save radix-4 multiplication, restoring division, seven-column matrix engine.",
+      "Unsigned arithmetic; runtime width/dimension, compile-time matrix element width.",
+      "Representative tests passed; standalone synthesis and fitted-board timing remain distinct evidence.",
+      "Next improvements: signed support, streamed I/O, broader automated hardware coverage."
+    ],
+    "note": "Designed from scratch • 50 MHz timing passed • Reproducible source and evidence",
+    "notes": "Conclude with what was achieved and the limits. Smaller runtime widths do not reduce the fixed hardware. Matrix element widths beyond 16 bits need renewed verification. Standalone alternative Fmax was not measured. Physical photos/video must be captured separately. Be prepared to explain why final carry propagation, control overhead and data movement affect performance."
+  }
 ]

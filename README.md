@@ -323,3 +323,13 @@ checklist, and add the student's name/number to the editable cover if required.
 The terminal replay is simulation evidence, not physical-board footage. Keep the
 report's distinction between synthesis estimates, fitted static timing, verified
 cycle counts and user-observed board results.
+
+## PPA demonstration
+
+The presentation now includes a PPA slide. See [PPA demonstration guide](docs/ppa_demo.md) and [machine-readable summary](results/ppa_summary.json).
+
+- Power: **302.38 mW estimated FPGA thermal power**, vectorless analysis with **Low confidence** and no workload activity file. It is not measured board power.
+- Performance: 50 MHz actual clock; positive setup/hold margins; 128-bit multiplication 66 cycles and 7x7 matrix multiplication 882 cycles.
+- Area: 18,083 LE (16%), 7,165 registers, zero embedded multipliers.
+
+Run `bash scripts/estimate_power.sh` after fitting to reproduce the preliminary power flow. Review its assumptions before presenting or comparing power values.

@@ -111,6 +111,12 @@ The design passes fitted setup and hold timing at the 50 MHz board clock. Fmax i
 
 At 50 MHz, one cycle is 20 ns. The selected 128-bit multiplication latency is 66 cycles, calculated as 1.32 us; division takes 128 cycles, calculated as 2.56 us. These are verified cycle counts converted using the constrained clock, not stopwatch measurements. Input/output handling adds substantial time to a manual demonstration and must not be counted as arithmetic execution time.
 
+### 7.1 PPA: preliminary power estimate
+
+Quartus Power Analyzer estimated 302.38 mW of FPGA thermal dissipation: 134.81 mW core dynamic, 100.61 mW core static and 66.97 mW I/O thermal power (display rounding accounts for a 0.01 mW component-sum difference). This is not a physical measurement or the board's total input power. The analysis used the fitted design, vectorless activity, 12.5% default input toggles, typical device power characteristics and 25 C ambient temperature, with no VCD/SAF activity input. Confidence was Low because signal activity was insufficient. The tool also warned that KEY[0] had no valid clock domain for relative toggle-rate calculation and that no board thermal model was selected. Its 27 C computed junction temperature is an estimate.
+
+This preliminary result can be presented as the power column of PPA, with the validated performance and resource figures above. It does not establish low-power superiority, architecture-level power savings or per-operation energy. Representative workload activity and, separately, physical supply measurements would strengthen the power evaluation. Evidence is preserved in results/power_estimate.summary, results/power_estimate.rpt and results/ppa_summary.json; reproduce it with bash scripts/estimate_power.sh after fitting. See docs/ppa_demo.md for the demonstration procedure.
+
 ## 8. Verification and hardware evidence
 
 Seven automated suites passed: both multiplier architectures, both divider architectures, both matrix architectures and the board wrapper. Each multiplier architecture has 229 case checks plus reset-abort coverage; each divider architecture has 844 checks plus reset-abort coverage. Each matrix architecture checks 415 output elements over 15 complete matrix cases, including zero, identity, maximum values, patterns and random data. Tests also exercise exact latency, captured inputs, invalid modes, result holding, busy behaviour, bounds and reset as applicable. Board-wrapper simulation checks debounced loading, paging, display decoding, divide-by-zero handling, high operand bytes and matrix readout.
@@ -157,3 +163,5 @@ Within this scope, all three required arithmetic functions were implemented from
 4. Standalone architecture estimates: results/architecture_comparison.json and local build/comparison/.
 5. Simulation and board confirmations: results/simulation.log and results/board_functional_tests.json.
 6. All algorithm descriptions above were derived from the supplied source; source hashes and the programming-file hash are preserved in results/verification_summary.json.
+
+7. Power-analysis assumptions and confidence: https://www.intel.com/programmable/technical-pdfs/683506.pdf

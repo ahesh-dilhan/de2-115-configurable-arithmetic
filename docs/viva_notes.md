@@ -83,3 +83,7 @@ one division invariant and one mixed matrix dot product. Read the source around
 the signal names above so you can explain the data path and state updates rather
 than memorizing lines. Add your name, student number and module details to the
 cover if your evaluation format requires them.
+
+## How do you demonstrate PPA?
+
+Power is the preliminary 302.38 mW vectorless estimate with Low confidence; it is not measured board power. Performance is the 50 MHz clock, positive timing margins and operation-cycle counts. Area is 18,083 logic elements (16%) and 7,165 registers, with zero embedded multipliers. A power-aware comparison needs matching workloads, voltage, temperature and I/O assumptions. Resource use alone does not prove lower power, and a lower cycle count does not automatically prove lower energy. See docs/ppa_demo.md.
