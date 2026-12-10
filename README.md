@@ -281,11 +281,45 @@ A simple demonstration is A=2I and B=3I: C should be 6I for any supported size.
 For 3x3, load A as `2,0,0,0,2,0,0,0,2` and B as `3,0,0,0,3,0,0,0,3`.
 Read addresses 0,4,8 for value 6; the other active addresses should show zero.
 
-## Work still requiring hardware evidence
+## Confirmed hardware validation
 
-The simulations and standalone synthesis results above are real tool results.
-They do not establish physical board operation. Record programming success,
-photographs of the arithmetic examples and matrix outputs, and the actual
-reported busy counts after programming. Fitted timing passed as recorded above;
-physical board testing has not yet been performed. Do not describe simulations
-or static timing estimates as hardware measurements in the submission.
+All 17 planned representative examples passed by user observation. The RTL source
+still matches the source hashes of the verified fitted build. These checks are
+representative, not exhaustive verification or captured instrument traces.
+
+| Check | User-confirmed result |
+|---|---|
+| 8/16/32/64/128-bit multiplication and division | One example of each operation at every width passed |
+| Division by zero | Ready/error/divide-by-zero indicators and zero placeholder passed |
+| 16-bit maximum multiplication | FFFF x FFFF = FFFE0001 |
+| Equal maximum division | FFFF / FFFF = 1 remainder 0 |
+| 3x3 identity-scaled matrix | Three diagonal outputs, one off-diagonal output and 162 cycles |
+| 5x5 all-ones matrix | Outputs 0,12,24 equal 5 and 450 cycles |
+| 7x7 all-ones matrix | Outputs 0,24,48 equal 7 and 882 cycles |
+| Mixed 3x3 matrix | All nine outputs matched the calculated matrix |
+
+Per-example data: [board functional tests](results/board_functional_tests.json).
+Programming evidence: [JTAG configuration result](results/board_programming.json).
+The latest actual simulation run passed all seven suites and is preserved in
+[simulation.log](results/simulation.log) and the [offline recording](recordings/simulation_run.html).
+
+## Evaluation package
+
+- [Technical report PDF](deliverables/final_report.pdf) and [editable source](docs/final_report.md)
+- [Editable PowerPoint with speaker notes](deliverables/presentation.pptx)
+- [Presentation PDF](deliverables/presentation.pdf) and [slide source](docs/presentation.json)
+- [Viva notes and algorithm-to-code explanations](docs/viva_notes.md)
+- [Demonstration and recording checklist](docs/demo_and_recording.md)
+- [Actual simulation terminal recording](recordings/simulation.cast) and [offline HTML player](recordings/simulation_run.html)
+
+To rebuild the document exports, install `docs/requirements-docs.txt` in a Python
+virtual environment, then run `python3 scripts/build_evaluation.py`. The renderer
+uses the standard DejaVu fonts supplied by Ubuntu. Arithmetic RTL does not depend
+on these document-generation packages. To capture another actual simulation run,
+run `python3 scripts/record_simulation.py` with Icarus available.
+
+The remaining submission work is to capture real board photos/video following the
+checklist, and add the student's name/number to the editable cover if required.
+The terminal replay is simulation evidence, not physical-board footage. Keep the
+report's distinction between synthesis estimates, fitted static timing, verified
+cycle counts and user-observed board results.

@@ -37,3 +37,7 @@
 !results/simulation.log
 __pycache__/
 .DS_Store
+.venv-docs/
+*.mp4
+*.mov
+/deliverables/submission_package.zip

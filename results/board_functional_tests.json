@@ -1,0 +1,264 @@
+{
+  "board": "DE2-115",
+  "confirmation_method": "User observed the physical board output",
+  "tests": [
+    {
+      "operation": "unsigned multiplication",
+      "operand_width_bits": 8,
+      "operand_a": 12,
+      "operand_b": 13,
+      "expected_product": 156,
+      "expected_display_hex": "0000009C",
+      "status": "user_confirmed_pass"
+    },
+    {
+      "operation": "unsigned division",
+      "operand_width_bits": 8,
+      "dividend": 123,
+      "divisor": 7,
+      "expected_quotient": 17,
+      "expected_remainder": 4,
+      "expected_remainder_display_hex": "00000004",
+      "expected_quotient_display_hex": "00000011",
+      "status": "user_confirmed_pass"
+    },
+    {
+      "operation": "division by zero",
+      "operand_width_bits": 8,
+      "dividend": 123,
+      "divisor": 0,
+      "expected_ready": true,
+      "expected_error": true,
+      "expected_divide_by_zero": true,
+      "expected_display_hex": "00000000",
+      "status": "user_confirmed_pass"
+    },
+    {
+      "operation": "matrix multiplication",
+      "dimension": 3,
+      "element_width_bits": 16,
+      "matrix_a": "2 times identity",
+      "matrix_b": "3 times identity",
+      "confirmed_output_addresses": {
+        "0": 6,
+        "4": 6,
+        "8": 6,
+        "1": 0
+      },
+      "confirmed_cycles": 162,
+      "cycle_display_hex": "000000A2",
+      "status": "user_confirmed_pass",
+      "notes": "User confirmed the four instructed result checks and cycle count; other output addresses were not individually reported."
+    },
+    {
+      "operation": "matrix multiplication",
+      "dimension": 5,
+      "element_width_bits": 16,
+      "matrix_a": "all elements equal to 1",
+      "matrix_b": "all elements equal to 1",
+      "confirmed_output_addresses": {
+        "0": 5,
+        "12": 5,
+        "24": 5
+      },
+      "confirmed_cycles": 450,
+      "cycle_display_hex": "000001C2",
+      "status": "user_confirmed_pass",
+      "notes": "User confirmed the three instructed output samples and cycle count; the other output addresses were not individually reported."
+    },
+    {
+      "operation": "matrix multiplication",
+      "dimension": 7,
+      "element_width_bits": 16,
+      "matrix_a": "all elements equal to 1",
+      "matrix_b": "all elements equal to 1",
+      "confirmed_output_addresses": {
+        "0": 7,
+        "24": 7,
+        "48": 7
+      },
+      "confirmed_cycles": 882,
+      "cycle_display_hex": "00000372",
+      "status": "user_confirmed_pass",
+      "notes": "User confirmed the three instructed output samples and cycle count; other output addresses were not individually reported."
+    },
+    {
+      "operation": "unsigned multiplication",
+      "operand_width_bits": 16,
+      "operand_a": 256,
+      "operand_b": 3,
+      "expected_product": 768,
+      "expected_display_hex": "00000300",
+      "status": "user_confirmed_pass"
+    },
+    {
+      "operation": "unsigned division",
+      "operand_width_bits": 16,
+      "dividend": 256,
+      "divisor": 3,
+      "expected_quotient": 85,
+      "expected_remainder": 1,
+      "expected_remainder_display_hex": "00000001",
+      "expected_quotient_display_hex": "00000055",
+      "status": "user_confirmed_pass"
+    },
+    {
+      "operation": "unsigned multiplication",
+      "operand_width_bits": 32,
+      "operand_a": 65536,
+      "operand_b": 3,
+      "expected_product": 196608,
+      "expected_display_hex": "00030000",
+      "status": "user_confirmed_pass"
+    },
+    {
+      "operation": "unsigned division",
+      "operand_width_bits": 32,
+      "dividend": 65536,
+      "divisor": 3,
+      "expected_quotient": 21845,
+      "expected_remainder": 1,
+      "expected_remainder_display_hex": "00000001",
+      "expected_quotient_display_hex": "00005555",
+      "status": "user_confirmed_pass"
+    },
+    {
+      "operation": "unsigned multiplication",
+      "operand_width_bits": 64,
+      "operand_a": 4294967296,
+      "operand_b": 3,
+      "expected_product": 12884901888,
+      "confirmed_display_pages": {
+        "0": "00000000",
+        "1": "00000003"
+      },
+      "status": "user_confirmed_pass"
+    },
+    {
+      "operation": "unsigned division",
+      "operand_width_bits": 64,
+      "dividend": 4294967296,
+      "divisor": 3,
+      "expected_quotient": 1431655765,
+      "expected_remainder": 1,
+      "confirmed_display_pages": {
+        "0": "00000001",
+        "4": "55555555",
+        "5": "00000000"
+      },
+      "status": "user_confirmed_pass",
+      "notes": "Confirmed step by step after a full reset and explicit reloading of both operands. The cause of the earlier unsuccessful attempt was not established."
+    },
+    {
+      "operation": "unsigned multiplication",
+      "operand_width_bits": 128,
+      "operand_a": 18446744073709551616,
+      "operand_b": 3,
+      "expected_product": 55340232221128654848,
+      "confirmed_display_pages": {
+        "0": "00000000",
+        "1": "00000000",
+        "2": "00000003"
+      },
+      "status": "user_confirmed_pass"
+    },
+    {
+      "operation": "unsigned division",
+      "operand_width_bits": 128,
+      "dividend": 18446744073709551616,
+      "divisor": 3,
+      "expected_quotient": 6148914691236517205,
+      "expected_remainder": 1,
+      "confirmed_display_pages": {
+        "0": "00000001",
+        "4": "55555555",
+        "5": "55555555",
+        "6": "00000000",
+        "7": "00000000"
+      },
+      "status": "user_confirmed_pass"
+    },
+    {
+      "operation": "boundary multiplication",
+      "operand_width_bits": 16,
+      "operand_a": 65535,
+      "operand_b": 65535,
+      "expected_product": 4294836225,
+      "expected_display_hex": "FFFE0001",
+      "status": "user_confirmed_pass"
+    },
+    {
+      "operation": "boundary division",
+      "operand_width_bits": 16,
+      "dividend": 65535,
+      "divisor": 65535,
+      "expected_quotient": 1,
+      "expected_remainder": 0,
+      "confirmed_display_pages": {
+        "0": "00000000",
+        "4": "00000001"
+      },
+      "status": "user_confirmed_pass"
+    },
+    {
+      "operation": "mixed matrix multiplication",
+      "dimension": 3,
+      "element_width_bits": 16,
+      "matrix_a": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          4,
+          5,
+          6
+        ],
+        [
+          7,
+          8,
+          9
+        ]
+      ],
+      "matrix_b": [
+        [
+          9,
+          8,
+          7
+        ],
+        [
+          6,
+          5,
+          4
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ],
+      "expected_matrix_c": [
+        [
+          30,
+          24,
+          18
+        ],
+        [
+          84,
+          69,
+          54
+        ],
+        [
+          138,
+          114,
+          90
+        ]
+      ],
+      "confirmed_all_nine_outputs": true,
+      "status": "user_confirmed_pass"
+    }
+  ],
+  "remaining": [],
+  "scope": "All planned representative hardware checks passed; not exhaustive verification."
+}

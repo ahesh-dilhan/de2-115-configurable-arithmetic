@@ -2,7 +2,7 @@
   "device": "EP4CE115F29C7",
   "clock_mhz": 50,
   "simulation_suites_passed": 7,
-  "physical_board_tested": false,
+  "physical_board_tested": true,
   "logic_elements": 18083,
   "registers": 7165,
   "embedded_multipliers": 0,
@@ -19,5 +19,8 @@
     "rtl/matrix_multiplier.v": "8efcaa21ea2aacfccd220e6a85a44a424bec2d632780618787e5b41a799b1ca6",
     "rtl/matrix_multiplier_parallel.v": "10e0a4776b1583b2d0ad1132a7d785b81b1ff44739e8ebf867729bc57d5530f8"
   },
-  "sof_sha256": "856d232e5baae60bb0dddb52d0b76c644c9570372e3dbaabf05addca1c89589b"
+  "sof_sha256": "856d232e5baae60bb0dddb52d0b76c644c9570372e3dbaabf05addca1c89589b",
+  "hardware_confirmation_method": "User-observed board outputs and cycle-count display",
+  "hardware_examples_confirmed": 17,
+  "hardware_verification_scope": "Representative examples; matrix 3/5/7 checks sampled, plus all nine mixed 3x3 outputs"
 }

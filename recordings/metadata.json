@@ -1,0 +1,8 @@
+{
+  "command": "bash scripts/run_tests.sh",
+  "exit_code": 0,
+  "passed_suites": 7,
+  "duration_seconds": 2.1967,
+  "recorded_utc": "2026-12-10T04:56:14.328246+00:00",
+  "kind": "Actual captured simulation terminal output; rendered replay, not physical-board video"
+}

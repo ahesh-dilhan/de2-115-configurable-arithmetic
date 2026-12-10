@@ -1,19 +1,18 @@
 # Verification evidence
 
-These small snapshots accompany the source and build scripts. Full generated
-Quartus databases and programming binaries are excluded from Git.
-
-- `architecture_comparison.json`: standalone synthesis estimates for the six
-  arithmetic/matrix architectures.
-- `verification_summary.json`: final selected board design's resource use,
-  timing results, source hashes and programming-file hash.
+- `architecture_comparison.json`: same-target standalone synthesis estimates for six architectures.
+- `verification_summary.json`: integrated fitted resources/timing, source hashes, programming-image hash and current hardware status.
 - `board_fit.summary`: final Quartus fitter summary.
-- `simulation.log`: successful self-checking simulation output for all seven suites.
+- `simulation.log`: latest actual run of all seven self-checking simulation suites.
+- `board_programming.json`: successful physical FPGA configuration, JTAG ID and programmer checksum. Its pending-test flag is a historical snapshot from programming time.
+- `board_functional_tests.json`: 17 user-confirmed representative hardware examples, including all integer widths, all matrix sizes, error and boundary cases, and all nine mixed-matrix outputs.
 
-Physical board testing has not yet been performed. Static timing estimates and
-simulation results are not physical measurements. The programming file referenced
-by its hash is regenerated locally with `quartus_sh -t scripts/build_board.tcl`.
+Matrix identity/all-ones checks sampled selected addresses; the mixed 3x3 test
+checked all nine outputs. The matrix cycle counts 162/450/882 were read on the
+board. No physical scope/frequency measurement or exhaustive hardware verification
+is claimed. Microsecond latencies are calculated from cycles and the 50 MHz clock.
 
-Re-run commands from the repository root as described in the main README. These
-snapshots record the current implementation; update them after future RTL changes
-and verification runs.
+Full generated Quartus databases and .sof binaries are excluded from Git. Rebuild
+with `quartus_sh -t scripts/build_board.tcl`. The software recording is in
+`recordings/`; actual board photos/video still need to be captured separately.
+Document exports and the report explain the evidence categories and limitations.

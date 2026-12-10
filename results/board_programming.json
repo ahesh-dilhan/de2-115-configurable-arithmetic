@@ -1,0 +1,17 @@
+{
+  "board": "DE2-115",
+  "device": "EP4CE115F29",
+  "programming_completed_local_time": "2026-12-09T18:25:42+05:30",
+  "programmer": "Quartus Prime Programmer 21.1.0 Build 842",
+  "cable": "USB-Blaster [3-2]",
+  "mode": "JTAG",
+  "file": "build/board/individual_project.sof",
+  "programmer_checksum": "0x0120D8C9",
+  "jtag_id": "0x020F70DD",
+  "configuration_succeeded": true,
+  "configured_devices": 1,
+  "errors": 0,
+  "warnings": 0,
+  "functional_board_tests_confirmed": false,
+  "notes": "Earlier error 209040 indicated an inaccessible JTAG chain. A later diagnostic read succeeded, and a command-line retry successfully configured the FPGA. The cause of the earlier connection failure has not been established. Arithmetic and matrix outputs still require observation on the physical board."
+}
