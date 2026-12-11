@@ -1,0 +1,28 @@
+{
+  "rtl_source_hashes_match": true,
+  "sof_hash_matches": true,
+  "drawio_pages": 8,
+  "actual_screenshot_count": 21,
+  "board_examples": 17,
+  "waveform_cases": 14,
+  "docx_authored_font_colors": "black",
+  "authored_font_family": "Times New Roman",
+  "logo_original_aspect_ratio": 0.9415384615384615,
+  "logo_display_aspect_ratio": 0.9415384615384615,
+  "power_claim": "low-confidence estimate",
+  "physical_board_photos_available": false,
+  "pdf_used_font_families": [
+    "AAAAAA+TimesNewRomanPS",
+    "AAAAAA+TimesNewRomanPSMT"
+  ],
+  "logo_original_proportions_verified": true,
+  "pdf_pages": 42,
+  "pdf_text_color": "all #000000",
+  "pdf_text_within_page_bounds": true,
+  "all_report_pages_portrait": true,
+  "embedded_images_within_page_bounds": true,
+  "drawio_unique_cell_ids": true,
+  "trapezoidal_mux_stencils": 5,
+  "original_screenshots_preserved": true,
+  "source_and_programming_image_rechecked": true
+}

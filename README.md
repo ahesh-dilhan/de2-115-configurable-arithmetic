@@ -5,6 +5,21 @@ square matrix multiplication in Verilog, without arithmetic IP or vendor library
 instances. The board is the Terasic DE2-115, Cyclone IV E EP4CE115F29C7.
 Board bring-up was skipped because the board is already known to work.
 
+## Final individual project report
+
+**Dilhan W.A. — 230145E | University of Moratuwa | 11 December 2026**
+
+- [Final report — PDF](deliverables/Dilhan_WA_230145E_Report_Times_New_Roman.pdf)
+- [Editable report — Word](deliverables/Dilhan_WA_230145E_Report_Times_New_Roman.docx)
+- [Eight editable circuit diagrams — draw.io](deliverables/Arithmetic_Circuits_Times_New_Roman.drawio)
+- [Complete report and evidence package — ZIP](deliverables/Dilhan_WA_230145E_Report_Package_Times_New_Roman.zip)
+- [Report contents, validation and checksums](docs/report/README.md)
+
+The final report has 42 portrait pages, Times New Roman text, the UoM title-page
+logo in its original proportions, circuit diagrams, all 21 actual GTKWave captures,
+and the 17 representative board-test records. The archive preserves the source,
+VCD traces, original screenshots, raw tool reports and programming image.
+
 ## Specification and choices
 
 - Integer operand widths: 8, 16, 32, 64, 128 bits, selected at runtime by mode 0..4.
@@ -305,7 +320,8 @@ The latest actual simulation run passed all seven suites and is preserved in
 
 ## Evaluation package
 
-- [Technical report PDF](deliverables/final_report.pdf) and [editable source](docs/final_report.md)
+- [Final individual report PDF](deliverables/Dilhan_WA_230145E_Report_Times_New_Roman.pdf) and [editable Word report](deliverables/Dilhan_WA_230145E_Report_Times_New_Roman.docx)
+- [Earlier technical notes](docs/final_report.md)
 - [Editable PowerPoint with speaker notes](deliverables/presentation.pptx)
 - [Presentation PDF](deliverables/presentation.pdf) and [slide source](docs/presentation.json)
 - [Viva notes and algorithm-to-code explanations](docs/viva_notes.md)
@@ -318,8 +334,8 @@ uses the standard DejaVu fonts supplied by Ubuntu. Arithmetic RTL does not depen
 on these document-generation packages. To capture another actual simulation run,
 run `python3 scripts/record_simulation.py` with Icarus available.
 
-The remaining submission work is to capture real board photos/video following the
-checklist, and add the student's name/number to the editable cover if required.
+The final individual report includes the student's name and index on the cover.
+Physical-board photos/video can be added following the demonstration checklist.
 The terminal replay is simulation evidence, not physical-board footage. Keep the
 report's distinction between synthesis estimates, fitted static timing, verified
 cycle counts and user-observed board results.

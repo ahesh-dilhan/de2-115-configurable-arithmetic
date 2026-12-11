@@ -1,0 +1,9 @@
+Times New Roman used for all authored document, chart and circuit text.
+Source: Core Fonts for the Web, times32.exe distribution.
+https://downloads.sourceforge.net/project/corefonts/the%20fonts/final/times32.exe
+Files: Times.TTF, Timesbd.TTF, Timesi.TTF, Timesbi.TTF.
+The source fonts are installed in the user font folder, not redistributed in this package.
+The PDF contains embedded font subsets.
+To rebuild: install Times New Roman or set TNR_FONT_DIR to a folder containing the named files.
+Original native GUI screenshots keep their application fonts as captured evidence.
+Logo display width/height follows the original 306:325 image ratio.
